@@ -7,8 +7,8 @@ const ROOT = document.body.dataset.root || '';
 const SLUG = (window.COURSE && window.COURSE.slug) || 'willow-creek';
 const LS = {stimp: 'gr.stimp', mode: 'gr.mode', hole: 'gr.hole.' + SLUG};
 const COURSES = [
-  ['willow-creek', 'Willow Creek Golf Club'], ['fox-den', 'Fox Den Country Club'], ['dead-horse-lake', 'Dead Horse Lake Golf Course'],
-  ['toqua', 'Toqua Golf Course (back nine)']
+  ['willow-creek', 'Willow Creek Golf Club', 'Knoxville · 18 greens'], ['fox-den', 'Fox Den Country Club', 'Farragut · 18 greens'],
+  ['dead-horse-lake', 'Dead Horse Lake Golf Course', 'Knoxville · 18 greens'], ['toqua', 'Toqua Golf Course', 'Loudon · back nine (10–18)']
 ];
 const D2R = Math.PI / 180, CM_PER_IN = 2.54, M_PER_FT = 0.3048, CUP_M = 0.108;
 /* remove anything the old GolfKit version stored (API key, downloaded greens) */
@@ -308,14 +308,18 @@ function openHole(n){
 }
 function start(){
   if (!S.course) { msg('<div><b>Course data missing.</b><br>Reload the app.</div>'); return; }
-  $('courseName').textContent = S.course.name; $('sub').textContent = S.course.place + ' · lidar putt reads';
+  $('courseName').textContent = S.course.name; $('sub').textContent = 'Tap to change course ▾';
   setMode(S.mode); renderHoleBar();
   const saved = +(ls.get(LS.hole) || 0); openHole(S.course.holes.some(h => h.n === saved) ? saved : S.course.holes[0].n);
-  $('courseLinks').innerHTML = COURSES.map(([slug, name]) => slug === SLUG ? '' : `<a class="crs" href="${ROOT}${slug}/">${name}</a>`).join('');
+  ls.set('gr.last', SLUG);
+  $('pickList').innerHTML = COURSES.map(([slug, name, sub]) => `<a class="crs${slug === SLUG ? ' on' : ''}" href="${ROOT}${slug}/">${name}${slug === SLUG ? ' ✓' : ''}<small>${sub}</small></a>`).join('');
 }
 
 /* ---------------- about ---------------- */
 $('gear').onclick = () => $('settings').classList.add('show');
+$('courseBtn').onclick = () => $('picker').classList.add('show');
+$('closePick').onclick = () => $('picker').classList.remove('show');
+$('picker').onclick = e => { if (e.target === $('picker')) $('closePick').onclick(); };
 $('closeSet').onclick = () => $('settings').classList.remove('show');
 $('settings').onclick = e => { if (e.target === $('settings')) $('closeSet').onclick(); };
 
