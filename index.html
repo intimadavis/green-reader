@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Green Reader</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Green Reader">
+<meta name="theme-color" content="#0f1411">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{--bg:#0f1411;--panel:#171e19;--line:#2a352e;--ink:#eef3ef;--muted:#9fb0a5;--acc:#ffe14d;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+  .top{display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 6px) 12px 6px}
+  .top .course{flex:1;min-width:0}
+  .top .course b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .course span{color:var(--muted);font-size:12px}
+  .iconbtn{background:#222b25;border:1px solid var(--line);color:var(--ink);border-radius:10px;height:36px;min-width:36px;padding:0 10px;font:inherit;font-size:14px}
+  .holes{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 8px;scrollbar-width:none}
+  .holes::-webkit-scrollbar{display:none}
+  .hb{flex:0 0 auto;width:46px;height:46px;border-radius:12px;background:#1d2620;border:1px solid var(--line);color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+  .hb b{font-size:17px;line-height:1}.hb small{font-size:10px;color:var(--muted)}
+  .hb.on{background:var(--acc);color:#1a1600;border-color:var(--acc)}.hb.on small{color:#4a4000}
+  .hb.cached::after{content:"";position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:#58d68d}
+  .stage{flex:1;position:relative;min-height:0}
+  #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+  .tools{display:flex;justify-content:space-between;gap:8px;padding:0 12px 6px}
+  .tools .seg button{padding:8px 12px}
+  .seg{display:flex;background:#0d120fcc;border:1px solid var(--line);border-radius:12px;padding:3px;backdrop-filter:blur(6px)}
+  .seg button{background:none;border:0;color:var(--ink);font:inherit;font-size:14px;padding:7px 11px;border-radius:9px}
+  .seg button.on{background:var(--acc);color:#1a1600;font-weight:700}
+  .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--muted);pointer-events:none}
+  .msg b{color:var(--ink)}
+  .sheet{background:var(--panel);border-top:1px solid var(--line);padding:12px 14px calc(var(--sb) + 10px);border-radius:16px 16px 0 0}
+  .aim{font-size:22px;font-weight:700;min-height:30px}.aim em{font-style:normal;color:var(--acc)}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .grid4 div{background:#1d2620;border-radius:10px;padding:6px 7px}
+  .grid4 b{display:block;font-size:15px}.grid4 span{font-size:11px;color:var(--muted)}
+  .row{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--muted);font-size:13px}
+  .row input[type=range]{flex:1}
+  .hint{color:var(--muted);font-size:13px}
+  .overlay{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:10}
+  .overlay.show{display:flex}
+  .panel{background:var(--panel);width:100%;max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(var(--sb) + 16px);-webkit-user-select:text;user-select:text}
+  .panel h2{margin:0 0 10px;font-size:19px}
+  .panel h3{margin:18px 0 6px;font-size:15px}
+  .panel input[type=text],.panel input[type=password]{width:100%;background:#0f1411;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px;font:inherit;font-size:16px}
+  .btn{display:block;width:100%;margin-top:8px;background:var(--acc);color:#1a1600;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700}
+  .btn.sec{background:#222b25;color:var(--ink);border:1px solid var(--line);font-weight:600}
+  .res{margin-top:6px}.res button{display:block;width:100%;text-align:left;background:#1d2620;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 11px;margin-top:6px;font:inherit}
+  .res small{color:var(--muted)}
+  .fine{color:var(--muted);font-size:12px;margin-top:14px}
+  .legend{height:8px;border-radius:4px;margin-top:8px}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="course" id="courseBtn"><b id="courseName">Green Reader</b><span id="sub">Lidar putt reads</span></div>
+    <button class="iconbtn" id="fitBtn" title="Fit">⤢</button>
+    <button class="iconbtn" id="gear" aria-label="About">ⓘ</button>
+  </div>
+  <div class="holes" id="holes"></div>
+  <div class="tools"><div class="seg"><button data-mode="elev" class="on">Elevation</button><button data-mode="slope">Slope</button></div><div class="seg"><button data-place="ball" class="on">① Ball</button><button data-place="cup">② Hole</button></div></div>
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="sheet">
+    <div class="aim" id="aim">Pick a hole</div>
+    <div id="detail" class="hint">Then tap where your ball is, and tap your best guess at the cup.</div>
+    <div class="row"><span>Green speed</span><input type="range" id="stimp" min="7" max="13" step="0.5"><b id="stimpv"></b></div>
+  </div>
+
+  <div class="overlay" id="settings">
+    <div class="panel">
+      <h2>About Green Reader</h2>
+      <div class="hint">All 18 Willow Creek greens are built into the app. There's nothing to sign in to or download, and it works with no signal.</div>
+      <h3>How to read a putt</h3>
+      <div class="hint">1. Pick a hole. 2. Choose Elevation or Slope. 3. Tap ① Ball, then touch your ball's spot. 4. Tap ② Hole, then touch the cup. The call shows at the bottom: "Dead straight", "Left edge", "2 ft 4 in outside right" and so on. Set the green speed with the slider. Pinch to zoom; ⤢ resets the view.</div>
+      <h3>How good is the read?</h3>
+      <div class="hint">Heights come from a lidar survey, one reading about every 30 inches across each green. The survey can't see grain, firmness, or changes made to a green since it was flown, so use the call as a precise starting point and trust your eyes too.</div>
+      <button class="btn sec" id="closeSet" style="margin-top:16px">Done</button>
+      <div class="fine">Elevation: U.S. Geological Survey 3D Elevation Program (3DEP) lidar, public domain. Green outlines and hole routing © OpenStreetMap contributors, available under the Open Database License (openstreetmap.org/copyright).</div>
+    </div>
+  </div>
+<script src="data/willow-creek.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
