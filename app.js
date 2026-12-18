@@ -3,7 +3,13 @@
    Greens are built into the app (data/willow-creek.js) from public data:
    USGS 3DEP lidar elevation (public domain) and OpenStreetMap green outlines (ODbL). No API key, no downloads. */
 
-const LS = {stimp: 'gr.stimp', mode: 'gr.mode', hole: 'gr.hole'};
+const ROOT = document.body.dataset.root || '';
+const SLUG = (window.COURSE && window.COURSE.slug) || 'willow-creek';
+const LS = {stimp: 'gr.stimp', mode: 'gr.mode', hole: 'gr.hole.' + SLUG};
+const COURSES = [
+  ['willow-creek', 'Willow Creek Golf Club'], ['fox-den', 'Fox Den Country Club'], ['dead-horse-lake', 'Dead Horse Lake Golf Course'],
+  ['toqua', 'Toqua Golf Course (back nine)']
+];
 const D2R = Math.PI / 180, CM_PER_IN = 2.54, M_PER_FT = 0.3048, CUP_M = 0.108;
 /* remove anything the old GolfKit version stored (API key, downloaded greens) */
 try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && (k === 'gr.key' || k === 'gr.course' || k.startsWith('gr.c.'))) localStorage.removeItem(k); } } catch (e) {}
@@ -298,13 +304,14 @@ function openHole(n){
   S.hole = n; ls.set(LS.hole, n); S.ball = S.cup = S.read = null; setPlace('ball'); S.zoom = 1; S.tx = S.ty = 0;
   S.M = MODELS[n] || (MODELS[n] = buildModel(h));
   fitBase(); msg(''); showRead(); draw(); renderHoleBar();
-  const el = $('holes').children[n-1]; if (el) el.scrollIntoView({inline: 'center', behavior: 'smooth', block: 'nearest'});
+  const el = $('holes').children[S.course.holes.findIndex(x => x.n === n)]; if (el) el.scrollIntoView({inline: 'center', behavior: 'smooth', block: 'nearest'});
 }
 function start(){
   if (!S.course) { msg('<div><b>Course data missing.</b><br>Reload the app.</div>'); return; }
   $('courseName').textContent = S.course.name; $('sub').textContent = S.course.place + ' · lidar putt reads';
   setMode(S.mode); renderHoleBar();
-  openHole(+(ls.get(LS.hole) || 1));
+  const saved = +(ls.get(LS.hole) || 0); openHole(S.course.holes.some(h => h.n === saved) ? saved : S.course.holes[0].n);
+  $('courseLinks').innerHTML = COURSES.map(([slug, name]) => slug === SLUG ? '' : `<a class="crs" href="${ROOT}${slug}/">${name}</a>`).join('');
 }
 
 /* ---------------- about ---------------- */
