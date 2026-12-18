@@ -9,7 +9,7 @@ const LS = {stimp: 'gr.stimp', mode: 'gr.mode', hole: 'gr.hole.' + SLUG};
 const COURSES = [
   ['willow-creek', 'Willow Creek Golf Club', 'Knoxville · 18 greens'], ['fox-den', 'Fox Den Country Club', 'Farragut · 18 greens'],
   ['dead-horse-lake', 'Dead Horse Lake Golf Course', 'Knoxville · 18 greens'], ['egwani-farms', 'Egwani Farms Golf Course', 'Rockford · 18 greens'],
-  ['toqua', 'Toqua Golf Course', 'Loudon · back nine (10–18)']
+  ['toqua', 'Toqua Golf Course', 'Loudon · 18 greens']
 ];
 const D2R = Math.PI / 180, CM_PER_IN = 2.54, M_PER_FT = 0.3048, CUP_M = 0.108;
 /* remove anything the old GolfKit version stored (API key, downloaded greens) */
