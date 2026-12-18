@@ -17,7 +17,7 @@
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
   body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
   .top{display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 6px) 12px 6px}
-  .top .course{flex:1;min-width:0}
+  .top .course{flex:1;min-width:0;text-align:left;background:#1d2620;border:1px solid var(--line);border-radius:12px;padding:5px 10px;color:var(--ink);font:inherit}
   .top .course b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .top .course span{color:var(--muted);font-size:12px}
   .iconbtn{background:#222b25;border:1px solid var(--line);color:var(--ink);border-radius:10px;height:36px;min-width:36px;padding:0 10px;font:inherit;font-size:14px}
@@ -56,12 +56,14 @@
   .res small{color:var(--muted)}
   .fine{color:var(--muted);font-size:12px;margin-top:14px}
   .legend{height:8px;border-radius:4px;margin-top:8px}
-  .crs{display:block;background:#1d2620;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px;margin-top:6px;text-decoration:none}
+  .crs.on{border-color:var(--acc);color:var(--acc)}
+  .crs small{display:block;color:var(--muted);font-size:12px}
+  .crs{display:block;font-size:17px;background:#1d2620;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px;margin-top:6px;text-decoration:none}
 </style>
 </head>
 <body data-root="../">
   <div class="top">
-    <div class="course" id="courseBtn"><b id="courseName">Green Reader</b><span id="sub">Lidar putt reads</span></div>
+    <button class="course" id="courseBtn"><b id="courseName">Green Reader</b><span id="sub">Tap to change course ▾</span></button>
     <button class="iconbtn" id="fitBtn" title="Fit">⤢</button>
     <button class="iconbtn" id="gear" aria-label="About">ⓘ</button>
   </div>
@@ -77,6 +79,13 @@
     <div class="row"><span>Green speed</span><input type="range" id="stimp" min="7" max="13" step="0.5"><b id="stimpv"></b></div>
   </div>
 
+  <div class="overlay" id="picker">
+    <div class="panel">
+      <h2>Choose a course</h2>
+      <div id="pickList"></div>
+      <button class="btn sec" id="closePick" style="margin-top:14px">Cancel</button>
+    </div>
+  </div>
   <div class="overlay" id="settings">
     <div class="panel">
       <h2>About Green Reader</h2>
@@ -85,12 +94,11 @@
       <div class="hint">1. Pick a hole. 2. Choose Elevation or Slope. 3. Tap ① Ball, then touch your ball's spot. 4. Tap ② Hole, then touch the cup. The call shows at the bottom: "Dead straight", "Left edge", "2 ft 4 in outside right" and so on. Set the green speed with the slider. Pinch to zoom; ⤢ resets the view.</div>
       <h3>How good is the read?</h3>
       <div class="hint">Heights come from a lidar survey, one reading about every 30 inches across each green. The survey can't see grain, firmness, or changes made to a green since it was flown, so use the call as a precise starting point and trust your eyes too.</div>
-      <h3>Other courses</h3>
-      <div id="courseLinks"></div>
       <button class="btn sec" id="closeSet" style="margin-top:16px">Done</button>
       <div class="fine">Elevation: U.S. Geological Survey 3D Elevation Program (3DEP) lidar, public domain. Green outlines and hole routing © OpenStreetMap contributors, available under the Open Database License (openstreetmap.org/copyright).</div>
     </div>
   </div>
+<script>try{var l=localStorage.getItem('gr.last');if(document.body.dataset.root===''&&l&&l!=='willow-creek'&&/^[a-z-]+$/.test(l))location.replace(l+'/');}catch(e){}</script>
 <script src="../data/dead-horse-lake.js"></script>
 <script src="../app.js"></script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register(document.body.dataset.root + 'sw.js').catch(()=>{});</script>
