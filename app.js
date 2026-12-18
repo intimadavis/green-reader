@@ -230,7 +230,12 @@ function showRead(){
   aim.innerHTML = r.ok ? `<em>${call.text}</em> <span class="hint">${call.sub}</span>`
     : `<em>No line holds at this speed</em> <span class="hint">too steep: lag it below the hole. Closest: ${call.text}</span>`;
   const slope = dzIn > 0.4 ? 'Uphill' : dzIn < -0.4 ? 'Downhill' : 'Level';
-  det.innerHTML = `<div class="grid4">
+  // Same check GolfKit applies: a line over ground steeper than 5% (tier, ridge or bank) reads less reliably.
+  let steepest = 0; const nS = Math.max(2, Math.ceil(r.D/0.25));
+  for (let k = 0; k <= nS; k++) { const t = k/nS, gx = (S.ball[0] + (S.cup[0]-S.ball[0])*t)/M.cse, gy = (S.ball[1] + (S.cup[1]-S.ball[1])*t)/M.csn;
+    const g = M.grad(gx, gy); steepest = Math.max(steepest, Math.hypot(g[0], g[1])); }
+  const warn = steepest > 5 ? `<div class="warn">⚠ This putt crosses a ${steepest.toFixed(0)}% slope (tier or bank). Treat the read as approximate.</div>` : '';
+  det.innerHTML = warn + `<div class="grid4">
     <div><b>${(r.D/M_PER_FT).toFixed(1)} ft</b><span>distance</span></div>
     <div><b>${(r.playsLikeM/M_PER_FT).toFixed(1)} ft</b><span>hit it like</span></div>
     <div><b>${slope} ${Math.abs(dzIn).toFixed(1)}″</b><span>elevation</span></div>
