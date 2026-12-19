@@ -60,6 +60,13 @@
   .crs.on{border-color:var(--acc);color:var(--acc)}
   .crs small{display:block;color:var(--muted);font-size:12px}
   .crs{display:block;font-size:17px;background:#1d2620;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px;margin-top:6px;text-decoration:none}
+  .tools .left{display:flex;align-items:center;gap:6px}
+  .qbtn{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#222b25;border:1px solid var(--line);color:var(--acc);font:inherit;font-size:15px;font-weight:700;line-height:1;padding:0}
+  .aimrow{display:flex;align-items:flex-start;gap:8px}.aimrow .aim{flex:1;min-width:0}
+  #vidBox{align-items:center;justify-content:center;padding:calc(var(--st) + 12px) 12px calc(var(--sb) + 12px)}
+  #vidBox .vp{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;width:100%;max-width:900px;max-height:100%;display:flex;flex-direction:column}
+  #vidBox .vh{display:flex;align-items:center;gap:10px;margin-bottom:10px}#vidBox .vh b{flex:1;font-size:16px}
+  #vidBox video{width:100%;max-height:calc(100dvh - 140px);background:#000;border-radius:10px;display:block}
 </style>
 </head>
 <body data-root="../">
@@ -69,13 +76,13 @@
     <button class="iconbtn" id="gear" aria-label="About">ⓘ</button>
   </div>
   <div class="holes" id="holes"></div>
-  <div class="tools"><div class="seg"><button data-mode="elev" class="on">Elevation</button><button data-mode="slope">Slope</button></div><div class="seg"><button data-place="ball" class="on">① Ball</button><button data-place="cup">② Hole</button></div></div>
+  <div class="tools"><div class="left"><div class="seg"><button data-mode="elev" class="on">Elevation</button><button data-mode="slope">Slope</button></div><button class="qbtn" data-vid="elevation-vs-slope-explainer" data-title="Elevation vs Slope" aria-label="How to read Elevation and Slope">?</button></div><div class="seg"><button data-place="ball" class="on">① Ball</button><button data-place="cup">② Hole</button></div></div>
   <div class="stage">
     <canvas id="cv"></canvas>
     <div class="msg" id="msg"></div>
   </div>
   <div class="sheet">
-    <div class="aim" id="aim">Pick a hole</div>
+    <div class="aimrow"><div class="aim" id="aim">Pick a hole</div><button class="qbtn" data-vid="aim-vs-bulge-explainer" data-title="Aim vs Bulge" aria-label="How to read the aim call">?</button></div>
     <div id="detail" class="hint">Then tap where your ball is, and tap your best guess at the cup.</div>
     <div class="row"><span>Green speed</span><input type="range" id="stimp" min="7" max="13" step="0.5"><b id="stimpv"></b></div>
   </div>
@@ -99,6 +106,21 @@
       <div class="fine">Elevation: U.S. Geological Survey 3D Elevation Program (3DEP) lidar, public domain. Green outlines and hole routing © OpenStreetMap contributors, available under the Open Database License (openstreetmap.org/copyright).</div>
     </div>
   </div>
+  <div class="overlay" id="vidBox">
+    <div class="vp">
+      <div class="vh"><b id="vidTitle"></b><button class="iconbtn" id="vidClose" aria-label="Close">✕</button></div>
+      <video id="vid" controls playsinline preload="none"></video>
+    </div>
+  </div>
+<script>
+(function(){var box=document.getElementById('vidBox'),v=document.getElementById('vid');
+function close(){v.pause();v.removeAttribute('src');v.load();box.classList.remove('show');}
+document.querySelectorAll('.qbtn').forEach(function(b){b.onclick=function(){
+  document.getElementById('vidTitle').textContent=b.dataset.title;
+  v.src=document.body.dataset.root+'videos/'+b.dataset.vid+'.mp4';box.classList.add('show');v.play().catch(function(){});};});
+document.getElementById('vidClose').onclick=close;box.onclick=function(e){if(e.target===box)close();};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('show'))close();});})();
+</script>
 <script>try{var l=localStorage.getItem('gr.last');if(document.body.dataset.root===''&&l&&l!=='willow-creek'&&/^[a-z-]+$/.test(l))location.replace(l+'/');}catch(e){}</script>
 <script src="../data/willow-creek.js"></script>
 <script src="../app.js"></script>
